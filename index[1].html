@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rusel Store — PUBG Mobile Hile Paneli</title>
+  <meta name="description" content="PUBG Mobile için güvenilir hile paneli. Android, iOS ve Emülatör desteği." />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#080b10" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#080b10;color:#fff;font-family:'Inter','Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;
+      background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(245,166,35,.08) 0%,transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%,rgba(31,111,235,.06) 0%,transparent 50%);}
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes scaleIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+    @keyframes glow{0%,100%{box-shadow:0 0 20px rgba(245,166,35,.2)}50%{box-shadow:0 0 35px rgba(245,166,35,.45)}}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.5)}50%{box-shadow:0 0 0 12px rgba(245,166,35,0)}}
+    @keyframes checkDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+    @keyframes circlePop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
+    @keyframes successFadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes marquee{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+    @keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .a1{animation:fadeInUp .55s ease both}.a2{animation:fadeInUp .55s .1s ease both}
+    .a3{animation:fadeInUp .55s .2s ease both}.a4{animation:fadeInUp .55s .3s ease both}
+    .a5{animation:fadeInUp .55s .4s ease both}.a6{animation:fadeInUp .55s .5s ease both}
+
+    /* ===== PAGES ===== */
+    .page{display:none;min-height:100vh;padding-bottom:90px}
+    .page.active{display:block}
+    #home{display:none;flex-direction:column;align-items:center;padding:0 0 90px}
+    #home.active{display:flex}
+
+    /* ===== DUYURU BANDI ===== */
+    .announcement-bar{width:100%;background:linear-gradient(135deg,#1a0e00,#0f0a00);border-bottom:1px solid rgba(245,166,35,.2);padding:9px 0;overflow:hidden;white-space:nowrap;}
+    .announcement-inner{display:inline-block;animation:marquee 22s linear infinite;font-size:12px;font-weight:700;color:#f5a623;letter-spacing:.5px;}
+    .announcement-inner span{margin:0 40px;}
+
+    /* ===== LOGO ===== */
+    .logo-wrap{padding:24px 18px 0;width:100%;max-width:400px;}
+    .logo-card{width:100%;border-radius:24px;overflow:hidden;border:1px solid rgba(245,166,35,.25);
+      box-shadow:0 8px 40px rgba(245,166,35,.1),0 2px 8px rgba(0,0,0,.6);animation:scaleIn .55s ease;}
+    .logo-card img{width:100%;display:block;}
+
+    /* ===== WELCOME ===== */
+    .welcome-wrap{padding:0 18px;width:100%;max-width:400px;}
+    .welcome-title{font-size:27px;font-weight:900;text-align:center;margin-bottom:5px;line-height:1.25;
+      background:linear-gradient(135deg,#f5a623,#ffd166,#f5a623);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .welcome-sub{font-size:12px;color:#556;text-align:center;margin-bottom:22px;letter-spacing:.5px;}
+
+    /* ===== STATS ===== */
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:400px;padding:0 18px;margin-bottom:16px;}
+    .stat-card{border-radius:18px;padding:16px 6px;text-align:center;position:relative;overflow:hidden;transition:transform .22s;cursor:default;}
+    .stat-card::before{content:'';position:absolute;inset:0;border-radius:18px;padding:1.5px;
+      -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;}
+    .stat-card:hover{transform:translateY(-4px);}
+    .stat-card.yb{background:linear-gradient(160deg,#1a1300,#0d0e14)}.stat-card.yb::before{background:linear-gradient(135deg,#f5a623,#78450a)}
+    .stat-card.gb{background:linear-gradient(160deg,#001a08,#0d0e14)}.stat-card.gb::before{background:linear-gradient(135deg,#2ea043,#0d4a1e)}
+    .stat-card.bb{background:linear-gradient(160deg,#00091a,#0d0e14)}.stat-card.bb::before{background:linear-gradient(135deg,#1f6feb,#0d2a5a)}
+    .stat-icon{font-size:20px;margin-bottom:6px;}
+    .stat-value{font-size:19px;font-weight:900;}
+    .stat-card.yb .stat-value{color:#f5a623}.stat-card.gb .stat-value{color:#4ade80}.stat-card.bb .stat-value{color:#60a5fa}
+    .stat-label{font-size:9px;color:#556;margin-top:4px;letter-spacing:1px;font-weight:700;}
+
+    /* ===== LIVE COUNTER ===== */
+    .live-bar{display:flex;align-items:center;justify-content:center;gap:8px;
+      background:linear-gradient(135deg,rgba(74,222,128,.07),rgba(74,222,128,.02));
+      border:1px solid rgba(74,222,128,.2);border-radius:30px;padding:8px 18px;
+      margin:0 18px 16px;width:calc(100% - 36px);max-width:364px;}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:pulse 1.5s infinite;}
+    .live-text{font-size:12px;font-weight:700;color:#4ade80;}
+
+    /* ===== FEATURE BADGES ===== */
+    .feature-buttons{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px;padding:0 18px;margin-bottom:24px;}
+    .feature-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .btn-feat{border-radius:14px;padding:13px 12px;font-size:12px;font-weight:700;cursor:default;pointer-events:none;user-select:none;
+      display:flex;align-items:center;justify-content:center;gap:7px;color:#f5a623;
+      background:linear-gradient(135deg,rgba(245,166,35,.08),rgba(245,166,35,.03));border:1px solid rgba(245,166,35,.3);}
+    .btn-feat.green{color:#4ade80;background:linear-gradient(135deg,rgba(46,160,67,.1),rgba(46,160,67,.03));border-color:rgba(46,160,67,.3);}
+    .btn-feat-full{border-radius:14px;padding:13px 16px;font-size:13px;font-weight:700;cursor:default;pointer-events:none;user-select:none;
+      display:flex;align-items:center;justify-content:center;gap:8px;color:#aaa;
+      background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.1);}
+
+    /* ===== NASIL ÇALIŞIR ===== */
+    .how-section{width:100%;max-width:400px;padding:0 18px;margin-bottom:28px;}
+    .section-hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+    .section-hdr-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(245,166,35,.4),transparent);}
+    .section-hdr-line.r{background:linear-gradient(270deg,rgba(245,166,35,.4),transparent);}
+    .section-hdr-title{font-size:12px;font-weight:800;color:#f5a623;letter-spacing:1.5px;white-space:nowrap;}
+    .section-hdr.green .section-hdr-line{background:linear-gradient(90deg,rgba(74,222,128,.4),transparent);}
+    .section-hdr.green .section-hdr-line.r{background:linear-gradient(270deg,rgba(74,222,128,.4),transparent);}
+    .section-hdr.green .section-hdr-title{color:#4ade80;}
+    .section-hdr.blue .section-hdr-line{background:linear-gradient(90deg,rgba(96,165,250,.4),transparent);}
+    .section-hdr.blue .section-hdr-line.r{background:linear-gradient(270deg,rgba(96,165,250,.4),transparent);}
+    .section-hdr.blue .section-hdr-title{color:#60a5fa;}
+
+    .steps{display:flex;flex-direction:column;gap:10px;}
+    .step{display:flex;align-items:flex-start;gap:14px;background:linear-gradient(135deg,#111520,#0d1018);
+      border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px;}
+    .step-num{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f5a623,#e8920f);
+      color:#000;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .step-title{font-size:14px;font-weight:800;margin-bottom:3px;}
+    .step-desc{font-size:12px;color:#556;line-height:1.5;}
+
+    /* ===== ÜRÜN BÖLÜMÜ ===== */
+    .products-section{width:100%;max-width:400px;padding:0 18px;}
+    .product-card{background:linear-gradient(135deg,#111520,#0d1018);border:1px solid rgba(255,255,255,.07);
+      border-radius:20px;padding:16px 14px;display:flex;align-items:center;justify-content:space-between;
+      cursor:pointer;transition:border-color .25s,transform .2s,box-shadow .25s;margin-bottom:12px;position:relative;overflow:hidden;}
+    .product-card::before{content:'';position:absolute;inset:0;border-radius:20px;
+      background:linear-gradient(135deg,rgba(245,166,35,.05),transparent 60%);opacity:0;transition:opacity .25s;}
+    .product-card:hover::before{opacity:1;}
+    .product-card:hover{border-color:rgba(245,166,35,.45);transform:translateY(-3px);box-shadow:0 8px 30px rgba(245,166,35,.1);}
+    .product-card:active{transform:scale(.98);}
+    .product-card.green-card:hover{border-color:rgba(74,222,128,.45);box-shadow:0 8px 30px rgba(74,222,128,.1);}
+    .product-card.green-card::before{background:linear-gradient(135deg,rgba(74,222,128,.05),transparent 60%);}
+    .product-info{display:flex;align-items:center;gap:14px;z-index:1;}
+    .product-thumb{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden;}
+    .product-name{font-size:15px;font-weight:800;}
+    .product-type{font-size:11px;color:#667;margin-top:3px;font-weight:500;}
+    .product-badge{font-size:9px;font-weight:800;letter-spacing:.8px;padding:2px 7px;border-radius:20px;margin-top:5px;display:inline-block;}
+    .badge-hot{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);}
+    .badge-new{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.3);}
+    .badge-free{background:rgba(245,166,35,.12);color:#f5a623;border:1px solid rgba(245,166,35,.3);}
+    .product-arrow{color:#444;font-size:20px;z-index:1;width:28px;height:28px;border-radius:50%;
+      background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+    /* ===== YORUMLAR ===== */
+    .reviews-section{width:100%;max-width:400px;padding:0 18px;margin-top:4px;}
+    .review-card{background:linear-gradient(135deg,#111520,#0d1018);border:1px solid rgba(255,255,255,.07);
+      border-radius:18px;padding:16px;margin-bottom:10px;}
+    .review-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+    .review-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+      font-size:18px;flex-shrink:0;}
+    .review-name{font-size:14px;font-weight:800;}
+    .review-stars{color:#f5a623;font-size:13px;letter-spacing:1px;}
+    .review-product{font-size:10px;color:#556;margin-top:2px;}
+    .review-text{font-size:13px;color:#8899aa;line-height:1.6;}
+    .review-date{font-size:11px;color:#334;margin-top:8px;text-align:right;}
+
+    /* ===== SSS ===== */
+    .faq-section{width:100%;max-width:400px;padding:0 18px;margin-top:4px;}
+    .faq-item{background:linear-gradient(135deg,#111520,#0d1018);border:1px solid rgba(255,255,255,.07);
+      border-radius:16px;margin-bottom:8px;overflow:hidden;transition:border-color .2s;}
+    .faq-item.open{border-color:rgba(245,166,35,.3);}
+    .faq-q{display:flex;align-items:center;justify-content:space-between;padding:16px;cursor:pointer;
+      font-size:14px;font-weight:700;gap:12px;user-select:none;}
+    .faq-icon{font-size:18px;color:#f5a623;transition:transform .3s;flex-shrink:0;}
+    .faq-item.open .faq-icon{transform:rotate(45deg);}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s;font-size:13px;color:#778;line-height:1.7;padding:0 16px;}
+    .faq-item.open .faq-a{max-height:200px;padding:0 16px 16px;}
+
+    /* ===== ÜRÜN DETAY ===== */
+    #product{display:none;flex-direction:column;}#product.active{display:flex;}
+    .top-bar{padding:20px 20px 0;animation:fadeIn .3s ease;}
+    .back-btn{display:inline-flex;align-items:center;gap:7px;color:#888;font-size:14px;font-weight:600;
+      cursor:pointer;padding:8px 14px;background:rgba(255,255,255,.05);border-radius:12px;
+      transition:background .2s,color .2s;width:fit-content;}
+    .back-btn:hover{background:rgba(255,255,255,.1);color:#fff;}
+    .product-banner{margin:16px 18px 24px;border-radius:22px;padding:28px 24px 24px;position:relative;
+      overflow:hidden;min-height:140px;display:flex;align-items:flex-end;animation:scaleIn .4s ease;
+      box-shadow:0 12px 40px rgba(0,0,0,.5);}
+    .banner-bg-icon{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:100px;
+      opacity:.12;pointer-events:none;animation:float 3s ease-in-out infinite;}
+    .banner-content{z-index:1;}
+    .banner-device-icon{font-size:26px;margin-bottom:6px;opacity:.9;}
+    .banner-title{font-size:32px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 12px rgba(0,0,0,.4);}
+    .banner-sub{font-size:13px;color:rgba(255,255,255,.75);margin-top:3px;font-weight:500;}
+    .pkg-section{padding:0 18px;}
+    .packages-title{font-size:14px;font-weight:800;margin-bottom:14px;color:#aaa;letter-spacing:1.5px;
+      display:flex;align-items:center;gap:8px;}
+    .packages-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.1),transparent);}
+    .package-card{background:linear-gradient(135deg,#111520,#0d1018);border:1px solid rgba(255,255,255,.07);
+      border-radius:16px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:10px;transition:border-color .2s,transform .15s,box-shadow .2s;animation:fadeInUp .4s ease both;position:relative;}
+    .package-card:nth-child(2){animation-delay:.05s}.package-card:nth-child(3){animation-delay:.1s}.package-card:nth-child(4){animation-delay:.15s}
+    .package-card:hover{border-color:rgba(31,111,235,.5);transform:translateX(4px);box-shadow:0 4px 20px rgba(31,111,235,.12);}
+    .package-card.popular{border-color:rgba(245,166,35,.4);box-shadow:0 4px 20px rgba(245,166,35,.1);}
+    .popular-tag{position:absolute;top:-1px;right:16px;background:linear-gradient(135deg,#f5a623,#e8920f);
+      color:#000;font-size:9px;font-weight:900;padding:3px 10px;border-radius:0 0 10px 10px;letter-spacing:.8px;}
+    .pkg-name{font-size:15px;font-weight:700;color:#ccc;}
+    .pkg-price{font-size:24px;font-weight:900;color:#f5a623;margin-top:2px;text-shadow:0 0 20px rgba(245,166,35,.3);}
+    .btn-buy{background:linear-gradient(135deg,#1f6feb,#388bfd);color:#fff;border:none;border-radius:12px;
+      padding:13px 18px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;
+      transition:opacity .2s,transform .15s,box-shadow .2s;white-space:nowrap;font-family:inherit;
+      box-shadow:0 4px 16px rgba(31,111,235,.35);}
+    .btn-buy:hover{opacity:.9;box-shadow:0 6px 22px rgba(31,111,235,.5);}
+    .btn-buy:active{transform:scale(.96);}
+    .telegram-note{background:linear-gradient(135deg,rgba(41,167,224,.07),rgba(41,167,224,.02));
+      border:1px solid rgba(41,167,224,.2);border-radius:14px;padding:14px 16px;font-size:13px;color:#778;
+      display:flex;align-items:flex-start;gap:10px;margin-top:6px;line-height:1.6;animation:fadeInUp .4s .2s ease both;}
+    .telegram-note .hl{color:#29a7e0;font-weight:700;}
+
+    /* ===== PLATFORM ===== */
+    #platform{display:none;flex-direction:column;}#platform.active{display:flex;}
+    .platform-card{background:linear-gradient(135deg,#111520,#0d1018);border:1px solid rgba(255,255,255,.07);
+      border-radius:18px;padding:18px 16px;display:flex;align-items:center;gap:16px;cursor:pointer;
+      transition:border-color .22s,transform .18s,box-shadow .22s;animation:fadeInUp .4s ease both;}
+    .platform-card:nth-child(1){animation-delay:.05s}.platform-card:nth-child(2){animation-delay:.12s}.platform-card:nth-child(3){animation-delay:.19s}
+    .platform-card:hover{border-color:rgba(245,166,35,.4);transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.3);}
+    .platform-card:active{transform:scale(.97);}
+    .platform-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.3);}
+    .platform-name{font-size:15px;font-weight:800;}
+    .platform-sub{font-size:12px;color:#556;margin-top:3px;}
+    .platform-arrow{color:#444;font-size:18px;margin-left:auto;width:28px;height:28px;border-radius:50%;
+      background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+    /* ===== AKTİVASYON ===== */
+    #activation{display:none;flex-direction:column;}#activation.active{display:flex;}
+    .notice-bar{background:linear-gradient(135deg,rgba(20,15,0,.95),rgba(13,10,0,.95));
+      border-bottom:1px solid rgba(245,166,35,.15);padding:16px 20px;display:flex;flex-direction:column;gap:10px;animation:fadeIn .4s ease;}
+    .notice-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.55;color:#aaa;}
+    .notice-icon{flex-shrink:0;margin-top:1px;}
+    .np{color:#c084fc;font-weight:700;}.ng{color:#4ade80;font-weight:700;}
+    .activation-body{padding:28px 20px;display:flex;flex-direction:column;align-items:center;}
+    .activation-title{font-size:26px;font-weight:900;text-align:center;margin-bottom:10px;line-height:1.2;
+      background:linear-gradient(135deg,#f5a623,#ffd166);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fadeInUp .4s ease;}
+    .ssl-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#556;margin-bottom:28px;
+      background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.15);padding:5px 12px;border-radius:20px;animation:fadeIn .4s .1s ease both;}
+    .act-back{display:flex;align-items:center;gap:7px;color:#888;font-size:14px;font-weight:600;cursor:pointer;
+      margin-bottom:26px;align-self:flex-start;padding:8px 14px;background:rgba(255,255,255,.05);border-radius:12px;
+      transition:background .2s,color .2s;animation:fadeIn .4s .15s ease both;}
+    .act-back:hover{background:rgba(255,255,255,.1);color:#fff;}
+    .form-group{width:100%;max-width:400px;margin-bottom:24px;}
+    .form-label{display:flex;align-items:center;gap:8px;font-size:11px;color:#667;margin-bottom:10px;font-weight:800;letter-spacing:1.2px;}
+    .form-input{width:100%;background:transparent;border:none;border-bottom:1.5px solid rgba(255,255,255,.1);
+      color:#fff;font-size:15px;padding:10px 0;outline:none;transition:border-color .25s;font-family:inherit;}
+    .form-input::placeholder{color:#2a2f3d;}
+    .form-input:focus{border-bottom-color:#f5a623;}
+    .pw-wrap{position:relative;}
+    .pw-toggle{position:absolute;right:0;top:50%;transform:translateY(-50%);background:none;border:none;color:#556;cursor:pointer;font-size:17px;transition:color .2s;}
+    .pw-toggle:hover{color:#aaa;}
+    .btn-activate{width:100%;max-width:400px;background:linear-gradient(135deg,#f5a623,#e8920f);color:#000;border:none;
+      border-radius:16px;padding:18px;font-size:15px;font-weight:900;cursor:pointer;letter-spacing:.5px;
+      transition:opacity .2s,transform .15s;margin-bottom:16px;font-family:inherit;
+      box-shadow:0 4px 24px rgba(245,166,35,.4);animation:pulse 2.5s infinite;}
+    .btn-activate:hover{opacity:.92;box-shadow:0 6px 32px rgba(245,166,35,.55);}
+    .btn-activate:active{transform:scale(.97);}
+    .terms-note{font-size:12px;color:#3a4055;text-align:center;margin-bottom:24px;max-width:400px;}
+    .terms-note a{color:#f5a623;text-decoration:none;}
+    .home-link{display:flex;align-items:center;gap:6px;color:#445;font-size:13px;font-weight:600;cursor:pointer;transition:color .2s;}
+    .home-link:hover{color:#aaa;}
+
+    /* ===== BAŞARI ===== */
+    #success{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;text-align:center;}
+    #success.active{display:flex;}
+    .success-circle{width:120px;height:120px;background:linear-gradient(135deg,#166534,#4ade80);border-radius:50%;
+      display:flex;align-items:center;justify-content:center;margin-bottom:32px;
+      animation:circlePop .6s cubic-bezier(.34,1.56,.64,1) forwards;
+      box-shadow:0 0 60px rgba(74,222,128,.3),0 0 120px rgba(74,222,128,.1);}
+    .success-circle svg{width:58px;height:58px;}
+    .success-circle svg path{stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none;
+      stroke-dasharray:100;stroke-dashoffset:100;animation:checkDraw .5s .5s ease forwards;}
+    .success-title{font-size:26px;font-weight:900;color:#4ade80;margin-bottom:12px;animation:successFadeUp .5s .7s ease both;}
+    .success-desc{font-size:15px;color:#667;line-height:1.7;max-width:280px;animation:successFadeUp .5s .85s ease both;}
+    .success-desc span{color:#f5a623;font-weight:700;}
+    .btn-success-home{margin-top:36px;background:linear-gradient(135deg,#f5a623,#e8920f);color:#000;border:none;
+      border-radius:14px;padding:15px 40px;font-size:15px;font-weight:800;cursor:pointer;
+      transition:opacity .2s,transform .15s;animation:successFadeUp .5s 1s ease both;font-family:inherit;
+      box-shadow:0 4px 20px rgba(245,166,35,.35);}
+    .btn-success-home:hover{opacity:.9;}
+    .btn-success-home:active{transform:scale(.96);}
+
+    /* ===== ADMIN GİRİŞ ===== */
+    #adminLogin{display:none;flex-direction:column;}#adminLogin.active{display:flex;}
+
+    /* ===== ADMIN PANEL ===== */
+    #adminPanel{display:none;flex-direction:column;}#adminPanel.active{display:flex;}
+
+    /* ===== TELEGRAM FAB ===== */
+    .fab{position:fixed;bottom:24px;right:20px;width:56px;height:56px;
+      background:linear-gradient(135deg,#29a7e0,#1a8ab8);border-radius:50%;
+      display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:200;
+      box-shadow:0 4px 24px rgba(41,167,224,.5);transition:transform .2s,box-shadow .2s;}
+    .fab:hover{transform:scale(1.1);box-shadow:0 6px 32px rgba(41,167,224,.7);}
+    .fab:active{transform:scale(.94);}
+    .fab svg{width:27px;height:27px;fill:#fff;}
+
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-track{background:#080b10;}
+    ::-webkit-scrollbar-thumb{background:#1e2230;border-radius:4px;}
+  </style>
+</head>
+<body>
+
+<!-- ANA SAYFA -->
+<div id="home" class="page active">
+
+  <!-- Duyuru Bandı -->
+  <div class="announcement-bar a1">
+    <div class="announcement-inner">
+      <span>🔥 Yeni güncelleme yayında — v3.2 ile daha stabil!</span>
+      <span>⚡ Hızlı aktivasyon — 24 saat içinde hesabınıza tanımlanır</span>
+      <span>🛡 Anti-ban koruması aktif — Güvenle kullanın</span>
+      <span>📱 Android · iOS · Emülatör desteği</span>
+      <span>✅ 3,840+ mutlu kullanıcı</span>
+    </div>
+  </div>
+
+  <!-- Logo -->
+  <div class="logo-wrap a2">
+    <div class="logo-card" id="logoCard">
+      <img src="logo.jpg" alt="Rusel Store" />
+    </div>
+  </div>
+
+  <!-- Hoş Geldin -->
+  <div class="welcome-wrap a3">
+    <h1 class="welcome-title">RuselStore Hile<br>Paneline Hoş Geldiniz</h1>
+    <p class="welcome-sub">PUBG Mobile için güvenilir çözümler</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid a3">
+    <div class="stat-card yb">
+      <div class="stat-icon">👥</div>
+      <div class="stat-value" id="counterUsers">0</div>
+      <div class="stat-label">KULLANICI</div>
+    </div>
+    <div class="stat-card gb">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value">98.7%</div>
+      <div class="stat-label">BAŞARI</div>
+    </div>
+    <div class="stat-card bb">
+      <div class="stat-icon">🛡</div>
+      <div class="stat-value">7/24</div>
+      <div class="stat-label">GÜVENLİ</div>
+    </div>
+  </div>
+
+  <!-- Live -->
+  <div class="live-bar a4">
+    <div class="live-dot"></div>
+    <div class="live-text"><span id="liveCount">47</span> kişi şu an aktif kullanıyor</div>
+  </div>
+
+  <!-- Rozetler -->
+  <div class="feature-buttons a4">
+    <div class="feature-row">
+      <button class="btn-feat">🛡 Anti-Ban Korumalı</button>
+      <button class="btn-feat green">✅ Onaylı &amp; Güvenli</button>
+    </div>
+    <button class="btn-feat-full">📈 Hızlı Aktivasyon</button>
+  </div>
+
+  <!-- Nasıl Çalışır -->
+  <div class="how-section a5">
+    <div class="section-hdr blue">
+      <div class="section-hdr-line"></div>
+      <div class="section-hdr-title">NASIL ÇALIŞIR?</div>
+      <div class="section-hdr-line r"></div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">Paket Seç</div>
+          <div class="step-desc">Günlük, haftalık veya aylık paketlerden ihtiyacına uygun olanı seç.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-title">Telegram'dan İletişime Geç</div>
+          <div class="step-desc">Satın Al butonuna basarak @RuselBaba ile Telegram üzerinden iletişime geç.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-title">Aktivasyonu Tamamla</div>
+          <div class="step-desc">Bilgilerini ilet, 24 saat içinde hilenin hesabına tanımlandığını görürsün.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ürünler -->
+  <div class="products-section a5">
+    <div class="section-hdr" style="margin-bottom:14px;">
+      <div class="section-hdr-line"></div>
+      <div class="section-hdr-title">ÜCRETLİ HİLELER</div>
+      <div class="section-hdr-line r"></div>
+    </div>
+
+    <div class="product-card" onclick="showProduct('INFERNO','Android Hilesi','#7c1d06, #c2410c, #f97316','🔥')">
+      <div class="product-info">
+        <div class="product-thumb" style="background:#0d0d0d;">
+          <img src="inferno.png" alt="INFERNO" style="width:100%;height:100%;object-fit:cover;border-radius:14px;" />
+        </div>
+        <div>
+          <div class="product-name">INFERNO</div>
+          <div class="product-type">Android Hilesi</div>
+          <span class="product-badge badge-hot">HOT</span>
+        </div>
+      </div>
+      <div class="product-arrow">›</div>
+    </div>
+
+    <div class="product-card" onclick="showProduct('IOSSTAR','iOS Hilesi','#0c1e4a, #1d4ed8, #60a5fa','⭐')">
+      <div class="product-info">
+        <div class="product-thumb" style="background:#0d0d0d;">
+          <img src="iosstar.png" alt="IOSSTAR" style="width:100%;height:100%;object-fit:cover;border-radius:14px;" />
+        </div>
+        <div>
+          <div class="product-name">IOSSTAR</div>
+          <div class="product-type">iOS Hilesi</div>
+          <span class="product-badge badge-new">YENİ</span>
+        </div>
+      </div>
+      <div class="product-arrow">›</div>
+    </div>
+
+    <div class="section-hdr green" style="margin:22px 0 14px;">
+      <div class="section-hdr-line"></div>
+      <div class="section-hdr-title">ÜCRETSİZ HİLELER</div>
+      <div class="section-hdr-line r"></div>
+    </div>
+
+    <div class="product-card green-card" onclick="showPlatform()">
+      <div class="product-info">
+        <div class="product-thumb" style="background:linear-gradient(135deg,#052e10,#166534);font-size:26px;display:flex;align-items:center;justify-content:center;">🎁</div>
+        <div>
+          <div class="product-name">Ücretsiz Deneme</div>
+          <div class="product-type">1 Kerelik Aktivasyon</div>
+          <span class="product-badge badge-free">ÜCRETSİZ</span>
+        </div>
+      </div>
+      <div class="product-arrow">›</div>
+    </div>
+  </div>
+
+  <!-- Yorumlar -->
+  <div class="reviews-section" style="margin-top:28px;">
+    <div class="section-hdr" style="margin-bottom:14px;">
+      <div class="section-hdr-line"></div>
+      <div class="section-hdr-title">KULLANICI YORUMLARI</div>
+      <div class="section-hdr-line r"></div>
+    </div>
+
+    <div class="review-card">
+      <div class="review-header">
+        <div class="review-avatar" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">😎</div>
+        <div>
+          <div class="review-name">xKaanPUBG</div>
+          <div class="review-stars">★★★★★</div>
+          <div class="review-product">INFERNO · Android</div>
+        </div>
+      </div>
+      <div class="review-text">Harika bir hile, 2 aydır kullanıyorum hiç ban yemedim. Aktivasyon da çok hızlıydı, tavsiye ederim!</div>
+      <div class="review-date">3 gün önce</div>
+    </div>
+
+    <div class="review-card">
+      <div class="review-header">
+        <div class="review-avatar" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);">🔥</div>
+        <div>
+          <div class="review-name">ProSniper_61</div>
+          <div class="review-stars">★★★★★</div>
+          <div class="review-product">IOSSTAR · iOS</div>
+        </div>
+      </div>
+      <div class="review-text">iOS için bu kadar stabil bir hile bulmak zordu. Rusel Store gerçekten güvenilir, teşekkürler!</div>
+      <div class="review-date">1 hafta önce</div>
+    </div>
+
+    <div class="review-card">
+      <div class="review-header">
+        <div class="review-avatar" style="background:linear-gradient(135deg,#065f46,#10b981);">💪</div>
+        <div>
+          <div class="review-name">MobileKing_TR</div>
+          <div class="review-stars">★★★★☆</div>
+          <div class="review-product">INFERNO · Android</div>
+        </div>
+      </div>
+      <div class="review-text">Ücretsiz deneme ile başladım, sonra aylık pakete geçtim. Destek ekibi çok ilgili.</div>
+      <div class="review-date">2 hafta önce</div>
+    </div>
+  </div>
+
+  <!-- SSS -->
+  <div class="faq-section" style="margin-top:28px;">
+    <div class="section-hdr" style="margin-bottom:14px;">
+      <div class="section-hdr-line"></div>
+      <div class="section-hdr-title">SIK SORULAN SORULAR</div>
+      <div class="section-hdr-line r"></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Hile kullanmak ban yer mi? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Hilelerimiz anti-ban koruması ile geliştirilmiştir. Şu ana kadar %98.7 başarı oranımız bulunmakta, ancak hiçbir hile %100 garanti veremez. Talimatları dikkatlice uygulayın.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Aktivasyon ne kadar sürer? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Ödeme onaylandıktan sonra aktivasyonunuz en geç 24 saat içinde hesabınıza tanımlanır. Genellikle birkaç saat içinde tamamlanır.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Hangi cihazlar destekleniyor? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Android cihazlar için INFERNO, iOS cihazlar için IOSSTAR kullanabilirsiniz. Emülatör desteği de mevcuttur. Telegram üzerinden cihazınıza özel destek alabilirsiniz.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Ödeme nasıl yapılıyor? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Satın Al butonuna bastıktan sonra Telegram üzerinden @RuselBaba ile iletişime geçersiniz. Ödeme yöntemi hakkında detaylı bilgi alabilirsiniz.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Ücretsiz deneme gerçek mi? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Evet! Her kullanıcı bir kez ücretsiz deneme hakkından faydalanabilir. Ücretsiz deneme formu doldurulduktan sonra 24 saat içinde hesabınıza tanımlanır.</div>
+    </div>
+  </div>
+
+</div><!-- end #home -->
+
+<!-- ÜRÜN DETAY -->
+<div id="product" class="page">
+  <div class="top-bar">
+    <div class="back-btn" onclick="showHome()">‹ Geri Dön</div>
+  </div>
+  <div class="product-banner" id="productBanner">
+    <div class="banner-bg-icon" id="bannerBgIcon">🔥</div>
+    <div class="banner-content">
+      <div class="banner-device-icon" id="bannerDeviceIcon">📱</div>
+      <div class="banner-title" id="bannerTitle">INFERNO</div>
+      <div class="banner-sub" id="bannerSub">Android Hilesi</div>
+    </div>
+  </div>
+  <div class="pkg-section">
+    <div class="packages-title">PAKETLER</div>
+    <div class="package-card">
+      <div><div class="pkg-name">Günlük</div><div class="pkg-price" id="priceDaily">180₺</div></div>
+      <button class="btn-buy" onclick="openTg()">✈ Satın Al</button>
+    </div>
+    <div class="package-card popular">
+      <div class="popular-tag">EN POPÜLER</div>
+      <div><div class="pkg-name">Haftalık</div><div class="pkg-price" id="priceWeekly">450₺</div></div>
+      <button class="btn-buy" onclick="openTg()">✈ Satın Al</button>
+    </div>
+    <div class="package-card">
+      <div><div class="pkg-name">Aylık</div><div class="pkg-price" id="priceMonthly">850₺</div></div>
+      <button class="btn-buy" onclick="openTg()">✈ Satın Al</button>
+    </div>
+    <div class="telegram-note">
+      <span>✈</span>
+      <span>Satın Al butonuna tıkladığınızda Telegram üzerinden <span class="hl">@RuselBaba</span> ile iletişime geçeceksiniz.</span>
+    </div>
+  </div>
+</div>
+
+<!-- PLATFORM SEÇİM -->
+<div id="platform" class="page">
+  <div style="padding:20px 20px 0;">
+    <div class="back-btn" onclick="showHome()">‹ Geri Dön</div>
+  </div>
+  <div style="padding:28px 20px;display:flex;flex-direction:column;align-items:center;">
+    <h2 class="activation-title">PLATFORM SEÇİN</h2>
+    <p style="color:#445;font-size:13px;margin-bottom:36px;text-align:center;line-height:1.6;">Ücretsiz deneme için hangi platformu<br>kullanmak istiyorsunuz?</p>
+    <div style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;">
+      <div class="platform-card" onclick="showActivation('Twitter / X')">
+        <div class="platform-icon" style="background:linear-gradient(135deg,#111,#1a1a2e);">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </div>
+        <div><div class="platform-name">Twitter / X</div><div class="platform-sub">X hesabınızla devam edin</div></div>
+        <div class="platform-arrow">›</div>
+      </div>
+      <div class="platform-card" onclick="showActivation('Facebook')">
+        <div class="platform-icon" style="background:linear-gradient(135deg,#1877f2,#0a5ac2);">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </div>
+        <div><div class="platform-name">Facebook</div><div class="platform-sub">Facebook hesabınızla devam edin</div></div>
+        <div class="platform-arrow">›</div>
+      </div>
+      <div class="platform-card" onclick="showActivation('E-Posta')">
+        <div class="platform-icon" style="background:linear-gradient(135deg,#ea4335,#b31412);">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </div>
+        <div><div class="platform-name">E-Posta</div><div class="platform-sub">Mail adresinizle devam edin</div></div>
+        <div class="platform-arrow">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AKTİVASYON FORMU -->
+<div id="activation" class="page">
+  <div class="notice-bar">
+    <div class="notice-item"><span class="notice-icon">👤</span><span>Her kullanıcının <span class="np">sadece 1 kerelik</span> ücretsiz kullanım hakkı bulunmaktadır.</span></div>
+    <div class="notice-item"><span class="notice-icon">⚡</span><span>Hile aktivasyonu <span class="ng">24 saat içinde</span> hesabınıza tanımlanacaktır.</span></div>
+  </div>
+  <div class="activation-body">
+    <h2 class="activation-title">ÜCRETSİZ HİLE<br>AKTİVASYONU</h2>
+    <div class="ssl-badge">🛡 256-Bit SSL Korumalı &bull; Güvenli İşlem</div>
+    <div class="act-back" onclick="showPlatform()">‹ Geri Dön</div>
+    <div class="form-group" style="animation:fadeInUp .4s .1s ease both;">
+      <div class="form-label">👤 PUBG ID</div>
+      <input type="text" id="actPubgId" class="form-input" placeholder="Oyun içi kullanıcı ID'nizi giriniz" />
+    </div>
+    <div class="form-group" style="animation:fadeInUp .4s .2s ease both;">
+      <div class="form-label">✉ E-POSTA</div>
+      <input type="email" id="actEmail" class="form-input" placeholder="ornek@email.com" />
+    </div>
+    <div class="form-group" style="animation:fadeInUp .4s .3s ease both;">
+      <div class="form-label">🔒 ŞİFRE</div>
+      <div class="pw-wrap">
+        <input type="password" id="pwInput" class="form-input" placeholder="••••••••" />
+        <button class="pw-toggle" onclick="togglePw()">👁</button>
+      </div>
+    </div>
+    <button class="btn-activate" onclick="showSuccess()">ÜCRETSİZ HİLEYİ AKTİF ET</button>
+    <p class="terms-note">Formu göndererek <a href="#">kullanım şartlarını</a> kabul etmiş olursunuz.</p>
+    <div class="home-link" onclick="showHome()">‹ Ana Sayfaya Dön</div>
+  </div>
+</div>
+
+<!-- BAŞARI -->
+<div id="success" class="page">
+  <div class="success-circle">
+    <svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 26 L22 34 L38 18" />
+    </svg>
+  </div>
+  <div class="success-title">Aktivasyon Tamamlandı!</div>
+  <div class="success-desc"><span>24 saat içerisinde</span> hesabınıza tanımlanacaktır.</div>
+  <button class="btn-success-home" onclick="showHome()">Ana Sayfaya Dön</button>
+</div>
+
+<!-- ADMİN GİRİŞ -->
+<div id="adminLogin" class="page">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;">
+    <div style="width:100%;max-width:380px;">
+      <div style="text-align:center;margin-bottom:36px;">
+        <div style="font-size:42px;margin-bottom:12px;">🔐</div>
+        <div style="font-size:22px;font-weight:900;background:linear-gradient(135deg,#f5a623,#ffd166);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Admin Paneli</div>
+        <div style="font-size:13px;color:#445;margin-top:6px;">Yetkili giriş gereklidir</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#111520,#0d1018);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:28px 24px;">
+        <div class="form-group" style="margin-bottom:20px;">
+          <div class="form-label">👤 KULLANICI ADI</div>
+          <input type="text" id="adminUser" class="form-input" placeholder="admin" />
+        </div>
+        <div class="form-group" style="margin-bottom:28px;">
+          <div class="form-label">🔒 ŞİFRE</div>
+          <input type="password" id="adminPass" class="form-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()" />
+        </div>
+        <button onclick="adminLogin()" style="width:100%;background:linear-gradient(135deg,#f5a623,#e8920f);color:#000;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 20px rgba(245,166,35,.35);">GİRİŞ YAP</button>
+        <div id="adminError" style="color:#f87171;font-size:13px;text-align:center;margin-top:12px;display:none;">Kullanıcı adı veya şifre hatalı.</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <span onclick="showHome()" style="color:#445;font-size:13px;cursor:pointer;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#445'">‹ Ana Sayfaya Dön</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMİN PANEL -->
+<div id="adminPanel" class="page">
+  <div style="padding:20px 18px 0;display:flex;align-items:center;justify-content:space-between;">
+    <div class="back-btn" onclick="showHome()">‹ Çıkış</div>
+    <div style="font-size:13px;font-weight:700;color:#f5a623;">Admin Paneli</div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="exportCSV()" style="background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.3);color:#60a5fa;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">📥 CSV</button>
+      <button onclick="clearSubmissions()" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Temizle</button>
+    </div>
+  </div>
+  <div style="padding:16px 18px 90px;">
+    <div style="background:linear-gradient(135deg,rgba(245,166,35,.08),rgba(245,166,35,.02));border:1px solid rgba(245,166,35,.2);border-radius:16px;padding:16px;margin-bottom:20px;display:flex;gap:0;">
+      <div style="text-align:center;flex:1;">
+        <div style="font-size:22px;font-weight:900;color:#f5a623;" id="statTotal">0</div>
+        <div style="font-size:9px;color:#556;letter-spacing:1px;margin-top:3px;">TOPLAM</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,.07);"></div>
+      <div style="text-align:center;flex:1;">
+        <div style="font-size:22px;font-weight:900;color:#4ade80;" id="statToday">0</div>
+        <div style="font-size:9px;color:#556;letter-spacing:1px;margin-top:3px;">BUGÜN</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,.07);"></div>
+      <div style="text-align:center;flex:1;">
+        <div style="font-size:22px;font-weight:900;color:#facc15;" id="statPending">0</div>
+        <div style="font-size:9px;color:#556;letter-spacing:1px;margin-top:3px;">BEKLİYOR</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,.07);"></div>
+      <div style="text-align:center;flex:1;">
+        <div style="font-size:22px;font-weight:900;color:#60a5fa;" id="statDone">0</div>
+        <div style="font-size:9px;color:#556;letter-spacing:1px;margin-top:3px;">TAMAMLANDI</div>
+      </div>
+    </div>
+    <div style="font-size:11px;font-weight:800;color:#556;letter-spacing:1.5px;margin-bottom:12px;">BAŞVURULAR</div>
+    <div id="submissionList"></div>
+  </div>
+</div>
+
+<!-- Telegram FAB -->
+<div class="fab" onclick="openTg()" title="Telegram">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+  </svg>
+</div>
+
+<script>
+  /* ===== NAVİGASYON ===== */
+  function showHome(){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('home').classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showProduct(name,type,gradient,icon){
+    const prices={'INFERNO':{daily:'180₺',weekly:'450₺',monthly:'850₺'},'IOSSTAR':{daily:'200₺',weekly:'700₺',monthly:'1000₺'}};
+    const p=prices[name]||prices['INFERNO'];
+    document.getElementById('priceDaily').textContent=p.daily;
+    document.getElementById('priceWeekly').textContent=p.weekly;
+    document.getElementById('priceMonthly').textContent=p.monthly;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('product').classList.add('active');
+    document.getElementById('bannerTitle').textContent=name;
+    document.getElementById('bannerSub').textContent=type;
+    document.getElementById('bannerBgIcon').textContent=icon;
+    document.getElementById('productBanner').style.background='linear-gradient(135deg,'+gradient+')';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showPlatform(){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('platform').classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showActivation(platform){
+    window._selectedPlatform=platform||'Bilinmiyor';
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('activation').classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function togglePw(){const i=document.getElementById('pwInput');i.type=i.type==='password'?'text':'password';}
+  function openTg(){window.open('https://t.me/RuselBaba','_blank');}
+
+  /* ===== SSS ===== */
+  function toggleFaq(el){
+    const isOpen=el.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(f=>f.classList.remove('open'));
+    if(!isOpen) el.classList.add('open');
+  }
+
+  /* ===== SAYAÇ ANİMASYONU ===== */
+  function animateCounter(el,target,duration){
+    let start=0,step=target/((duration/1000)*60);
+    const timer=setInterval(()=>{
+      start+=step;
+      if(start>=target){start=target;clearInterval(timer);}
+      el.textContent=Math.floor(start).toLocaleString('tr-TR')+'+';
+    },1000/60);
+  }
+  setTimeout(()=>{animateCounter(document.getElementById('counterUsers'),3840,2000);},600);
+
+  /* Canlı kullanıcı sayısı simülasyonu */
+  setInterval(()=>{
+    const base=45,variation=Math.floor(Math.random()*10)-3;
+    document.getElementById('liveCount').textContent=base+variation;
+  },4000);
+
+  /* ===== FORM KAYDET ===== */
+  function showSuccess(){
+    const pubgId=document.getElementById('actPubgId').value.trim();
+    const email=document.getElementById('actEmail').value.trim();
+    const pass=document.getElementById('pwInput').value;
+    const entry={
+      id:Date.now(),
+      pubgId:pubgId||'—',
+      email:email||'—',
+      password:pass||'—',
+      platform:window._selectedPlatform||'Bilinmiyor',
+      date:new Date().toLocaleString('tr-TR'),
+      status:'bekliyor',
+      note:''
+    };
+    const list=JSON.parse(localStorage.getItem('rs_submissions')||'[]');
+    list.unshift(entry);
+    localStorage.setItem('rs_submissions',JSON.stringify(list));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const s=document.getElementById('success');
+    s.classList.add('active');
+    ['.success-circle','.success-title','.success-desc','.btn-success-home'].forEach(sel=>{
+      const el=s.querySelector(sel);
+      if(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';}
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  /* ===== ADMİN ===== */
+  const ADMIN_USER='admin', ADMIN_PASS='253545az';
+
+  function showAdminLogin(){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('adminLogin').classList.add('active');
+    document.getElementById('adminError').style.display='none';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function adminLogin(){
+    const u=document.getElementById('adminUser').value;
+    const p=document.getElementById('adminPass').value;
+    if(u===ADMIN_USER&&p===ADMIN_PASS){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById('adminPanel').classList.add('active');
+      renderAdmin();
+      window.scrollTo({top:0,behavior:'smooth'});
+    } else {
+      document.getElementById('adminError').style.display='block';
+    }
+  }
+  function renderAdmin(){
+    const list=JSON.parse(localStorage.getItem('rs_submissions')||'[]');
+    const today=new Date().toLocaleDateString('tr-TR');
+    document.getElementById('statTotal').textContent=list.length;
+    document.getElementById('statToday').textContent=list.filter(e=>e.date.startsWith(today)).length;
+    document.getElementById('statPending').textContent=list.filter(e=>e.status==='bekliyor').length;
+    document.getElementById('statDone').textContent=list.filter(e=>e.status==='tamamlandi').length;
+    const container=document.getElementById('submissionList');
+    if(list.length===0){container.innerHTML='<div style="text-align:center;color:#334;padding:40px 0;font-size:14px;">Henüz başvuru yok.</div>';return;}
+    container.innerHTML=list.map((e,i)=>`
+      <div style="background:linear-gradient(135deg,#111520,#0d1018);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px;margin-bottom:10px;animation:fadeInUp .3s ${i*.05}s ease both;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:${e.status==='bekliyor'?'#facc15':'#4ade80'};box-shadow:0 0 6px ${e.status==='bekliyor'?'rgba(250,204,21,.5)':'rgba(74,222,128,.5)'};"></div>
+            <span style="font-size:11px;font-weight:800;color:${e.status==='bekliyor'?'#facc15':'#4ade80'};">${e.status.toUpperCase()}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${e.status==='bekliyor'?`<button onclick="updateStatus(${e.id},'tamamlandi')" style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#4ade80;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">✓ Tamamla</button>`:''}
+            <button onclick="deleteEntry(${e.id})" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">✕</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:10px;">
+            <div style="font-size:9px;color:#445;letter-spacing:1px;margin-bottom:4px;">PUBG ID</div>
+            <div style="font-size:14px;font-weight:700;color:#fff;word-break:break-all;">${e.pubgId}</div>
+          </div>
+          <div style="background:rgba(96,165,250,.06);border-radius:10px;padding:10px;">
+            <div style="font-size:9px;color:#445;letter-spacing:1px;margin-bottom:4px;">PLATFORM</div>
+            <div style="font-size:13px;font-weight:700;color:#60a5fa;">${e.platform}</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:10px;grid-column:span 2;">
+            <div style="font-size:9px;color:#445;letter-spacing:1px;margin-bottom:4px;">E-POSTA</div>
+            <div style="font-size:13px;font-weight:600;color:#ccc;word-break:break-all;">${e.email}</div>
+          </div>
+          <div style="background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:10px;grid-column:span 2;">
+            <div style="font-size:9px;color:#664;letter-spacing:1px;margin-bottom:4px;">🔑 ŞİFRE</div>
+            <div style="font-size:14px;font-weight:700;color:#fca5a5;letter-spacing:1px;">${e.password||'—'}</div>
+          </div>
+          <div style="background:rgba(245,166,35,.04);border-radius:10px;padding:10px;grid-column:span 2;">
+            <div style="font-size:9px;color:#445;letter-spacing:1px;margin-bottom:6px;">📝 NOT</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="note_${e.id}" type="text" value="${e.note||''}" placeholder="Not ekle..." style="flex:1;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.1);color:#aaa;font-size:12px;padding:4px 0;outline:none;font-family:inherit;" />
+              <button onclick="saveNote(${e.id})" style="background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.3);color:#f5a623;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">Kaydet</button>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#334;margin-top:8px;text-align:right;">📅 ${e.date}</div>
+      </div>
+    `).join('');
+  }
+  function updateStatus(id,status){
+    const list=JSON.parse(localStorage.getItem('rs_submissions')||'[]');
+    const item=list.find(e=>e.id===id);
+    if(item){item.status=status;localStorage.setItem('rs_submissions',JSON.stringify(list));renderAdmin();}
+  }
+  function saveNote(id){
+    const list=JSON.parse(localStorage.getItem('rs_submissions')||'[]');
+    const item=list.find(e=>e.id===id);
+    const noteEl=document.getElementById('note_'+id);
+    if(item&&noteEl){item.note=noteEl.value;localStorage.setItem('rs_submissions',JSON.stringify(list));}
+    if(noteEl){noteEl.style.borderBottomColor='#4ade80';setTimeout(()=>noteEl.style.borderBottomColor='',1500);}
+  }
+  function deleteEntry(id){
+    const list=JSON.parse(localStorage.getItem('rs_submissions')||'[]').filter(e=>e.id!==id);
+    localStorage.setItem('rs_submissions',JSON.stringify(list));renderAdmin();
+  }
+  function clearSubmissions(){
+    if(confirm('Tüm başvurular silinsin mi?')){localStorage.removeItem('rs_submissions');renderAdmin();}
+  }
+  function exportCSV(){
+    const list=JSON.parse(localStorage.getItem('rs_submissions')||'[]');
+    if(!list.length){alert('Dışa aktarılacak veri yok.');return;}
+    const header='Tarih,PUBG ID,E-Posta,Şifre,Platform,Durum,Not';
+    const rows=list.map(e=>[e.date,e.pubgId,e.email,e.password,e.platform,e.status,e.note||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+    const csv='\uFEFF'+header+'\n'+rows.join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='ruselstore_basvurular.csv';a.click();URL.revokeObjectURL(url);
+  }
+
+  /* Logo 7 kez tıklama */
+  let _taps=0,_timer=null;
+  document.getElementById('logoCard').addEventListener('click',()=>{
+    _taps++;clearTimeout(_timer);
+    _timer=setTimeout(()=>{_taps=0;},2000);
+    if(_taps>=7){_taps=0;clearTimeout(_timer);showAdminLogin();}
+  });
+
+  /* URL hash */
+  window.addEventListener('hashchange',()=>{if(location.hash==='#admin')showAdminLogin();});
+  if(location.hash==='#admin')showAdminLogin();
+</script>
+</body>
+</html>
